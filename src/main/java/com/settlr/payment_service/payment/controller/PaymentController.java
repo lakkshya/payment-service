@@ -2,6 +2,8 @@ package com.settlr.payment_service.payment.controller;
 
 import com.settlr.payment_service.payment.dto.PaymentCreateRequest;
 import com.settlr.payment_service.payment.dto.PaymentCreateResponse;
+import com.settlr.payment_service.payment.dto.PaymentStatusUpdateRequest;
+import com.settlr.payment_service.payment.entity.Payment;
 import com.settlr.payment_service.payment.service.PaymentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -33,5 +35,29 @@ public class PaymentController {
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PatchMapping("/{paymentId}/status")
+    public ResponseEntity<PaymentCreateResponse> updatePaymentStatus(
+            @PathVariable UUID paymentId,
+            @Valid @RequestBody PaymentStatusUpdateRequest request
+    ) {
+        Payment updatedPayment = paymentService.updatePaymentStatus(
+                paymentId,
+                request.status()
+        );
+
+        PaymentCreateResponse response = new PaymentCreateResponse(
+                updatedPayment.getId(),
+                updatedPayment.getMerchantOrderId(),
+                updatedPayment.getAmount(),
+                updatedPayment.getCurrency(),
+                updatedPayment.getPaymentMethod(),
+                updatedPayment.getCaptureMode(),
+                updatedPayment.getStatus(),
+                updatedPayment.getCreatedAt()
+        );
+
+        return ResponseEntity.ok(response);
     }
 }
